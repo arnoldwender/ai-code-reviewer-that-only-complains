@@ -8,7 +8,7 @@ Built by [Arnold Wender](https://arnoldwender.com)
 
 ---
 
-![Screenshot Placeholder](./screenshot.png)
+![AI Code Reviewer screenshot](./screenshot.png)
 
 ## What is this?
 
@@ -59,6 +59,14 @@ npm run dev
 
 # Build for production
 npm run build
+```
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+npm test
 ```
 
 ## Live Demo

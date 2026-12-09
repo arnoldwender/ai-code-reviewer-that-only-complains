@@ -22,10 +22,16 @@ dist-ssr
 *.sw?
 .env
 .env.*
+!.env.example
 coverage
 audit
 output
 .claude
+
+# Local God-Audit & architecture audit deliverables
+docs/*-AUDIT-*.md
+docs/ARCHITECTURE-2*.md
+docs/god-audit/
 
 # Local Netlify folder
 .netlify
