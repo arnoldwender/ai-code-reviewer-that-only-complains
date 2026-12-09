@@ -7,12 +7,12 @@ interface SeverityMeterProps {
 }
 
 const SEVERITY_LEVELS = [
-  { threshold: 0.0, label: 'Mildly Concerned', color: '#ff9900' },
-  { threshold: 0.2, label: 'Disappointed', color: '#ff7700' },
-  { threshold: 0.4, label: 'Actively Judging', color: '#ff5500' },
-  { threshold: 0.6, label: 'Rage Quit', color: '#ff3300' },
-  { threshold: 0.8, label: 'Career Change Recommended', color: '#ff0000' },
-  { threshold: 1.0, label: 'CALL 911', color: '#cc0000' },
+  { threshold: 0.0, label: 'Mildly Concerned', color: '#ffbb33' },
+  { threshold: 0.2, label: 'Disappointed', color: '#ff9e3d' },
+  { threshold: 0.4, label: 'Actively Judging', color: '#ff7a1a' },
+  { threshold: 0.6, label: 'Rage Quit', color: '#ff6644' },
+  { threshold: 0.8, label: 'Career Change Recommended', color: '#ff5252' },
+  { threshold: 1.0, label: 'CALL 911', color: '#ff4d4d' },
 ];
 
 function getSeverityLevel(ratio: number) {
@@ -31,11 +31,11 @@ export default function SeverityMeter({ issueCount, maxIssues }: SeverityMeterPr
 
   return (
     <div className="mb-6">
-      <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+      <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
         SEVERITY METER:
       </div>
 
-      <div className="relative border border-terminal-orange/20 bg-terminal-dark p-3">
+      <div className="relative border border-terminal-orange/25 bg-terminal-dark p-3">
         {/* Thermometer bar */}
         <div className="relative h-6 bg-terminal-orange/[0.06] border border-terminal-orange/10 overflow-hidden">
           <motion.div
@@ -67,13 +67,13 @@ export default function SeverityMeter({ issueCount, maxIssues }: SeverityMeterPr
           >
             {level.label.toUpperCase()}
           </motion.span>
-          <span className="text-[0.6rem] text-terminal-orange/40">
+          <span className="text-[0.6rem] text-terminal-dim">
             {issueCount} issue{issueCount !== 1 ? 's' : ''} detected
           </span>
         </div>
 
         {/* Scale labels */}
-        <div className="flex justify-between mt-1 text-[0.5rem] text-terminal-orange/20">
+        <div className="flex justify-between mt-1 text-[0.5rem] text-terminal-subtle">
           <span>Concerned</span>
           <span>Disappointed</span>
           <span>Rage Quit</span>

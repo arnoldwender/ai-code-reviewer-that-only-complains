@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ai-code-reviewer-that-only-complains.netlify.app/sitemap.xml

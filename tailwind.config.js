@@ -7,8 +7,11 @@ export default {
         terminal: {
           bg: '#000000',
           dark: '#0a0500',
-          orange: '#ff6600',
-          red: '#ff0000',
+          orange: '#ff7a1a',
+          muted: '#ffa35c',
+          dim: '#e06919',
+          subtle: '#cf5b12',
+          red: '#ff5252',
         },
       },
       fontFamily: {
