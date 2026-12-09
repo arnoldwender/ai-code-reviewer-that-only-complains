@@ -17,7 +17,7 @@ export default function Verdict({ text }: VerdictProps) {
       }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
-      <div className="text-[0.6rem] tracking-[4px] text-terminal-red/50 mb-2">
+      <div className="text-[0.6rem] tracking-[4px] text-terminal-red mb-2">
         FINAL VERDICT
       </div>
       <div className="text-[0.82rem] text-terminal-orange leading-relaxed">

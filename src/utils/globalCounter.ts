@@ -1,7 +1,10 @@
 /* Global complaint counter — seeded by date, increments randomly to simulate worldwide usage */
-
-const STORAGE_KEY = 'acr-global-complaints';
-const SESSION_KEY = 'acr-session-count';
+import {
+  COMPLAINTS_COUNT_KEY,
+  SESSION_COUNT_KEY,
+  loadNonNegativeInt,
+  saveNonNegativeInt,
+} from './storage';
 
 /* Deterministic seed based on days since epoch — gives a believable base count */
 function getDateSeed(): number {
@@ -17,23 +20,23 @@ function getRandomIncrement(): number {
 
 export function getGlobalCount(): number {
   const base = getDateSeed();
-  const stored = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+  const stored = loadNonNegativeInt(COMPLAINTS_COUNT_KEY);
   return base + stored;
 }
 
 export function incrementGlobalCount(): number {
-  const current = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+  const current = loadNonNegativeInt(COMPLAINTS_COUNT_KEY);
   const increment = getRandomIncrement();
   const next = current + increment;
-  localStorage.setItem(STORAGE_KEY, String(next));
+  saveNonNegativeInt(COMPLAINTS_COUNT_KEY, next);
 
   /* Also track session count for achievements */
-  const session = parseInt(localStorage.getItem(SESSION_KEY) || '0', 10);
-  localStorage.setItem(SESSION_KEY, String(session + 1));
+  const session = loadNonNegativeInt(SESSION_COUNT_KEY);
+  saveNonNegativeInt(SESSION_COUNT_KEY, session + 1);
 
   return getDateSeed() + next;
 }
 
 export function getSessionReviewCount(): number {
-  return parseInt(localStorage.getItem(SESSION_KEY) || '0', 10);
+  return loadNonNegativeInt(SESSION_COUNT_KEY);
 }

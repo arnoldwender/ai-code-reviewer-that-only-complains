@@ -5,7 +5,25 @@
 @layer base {
   body {
     @apply bg-terminal-bg font-mono antialiased;
+    letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 10001;
+    background: #ff7a1a;
+    color: #000000;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
   }
 
   ::selection {
@@ -133,7 +151,7 @@
 }
 
 textarea::placeholder {
-  color: rgba(255, 102, 0, 0.2);
+  color: #cf5b12;
 }
 
 textarea:focus {
@@ -149,5 +167,21 @@ textarea:focus {
 /* Select dropdown styling for dark terminal theme */
 select option {
   background: #0a0500;
-  color: #ff6600;
+  color: #ff7a1a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  button, a, input, textarea, select, [role="button"] {
+    border: 1px solid ButtonText !important;
+    outline-color: Highlight !important;
+  }
 }

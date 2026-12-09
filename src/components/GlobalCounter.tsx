@@ -1,6 +1,7 @@
 /* Global complaint counter display — shows "worldwide" complaint count */
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { shouldReduceMotion } from '../utils/motionGuards';
 
 interface GlobalCounterProps {
   count: number;
@@ -12,7 +13,8 @@ export default function GlobalCounter({ count }: GlobalCounterProps) {
 
   /* Animate counter rolling up to new value */
   useEffect(() => {
-    if (count === prevCount.current) {
+    if (count === prevCount.current || shouldReduceMotion()) {
+      prevCount.current = count;
       setDisplayCount(count);
       return;
     }
@@ -21,6 +23,7 @@ export default function GlobalCounter({ count }: GlobalCounterProps) {
     const diff = count - start;
     const duration = 600;
     const startTime = performance.now();
+    let rafId = 0;
 
     function tick(now: number) {
       const elapsed = now - startTime;
@@ -30,24 +33,25 @@ export default function GlobalCounter({ count }: GlobalCounterProps) {
       setDisplayCount(Math.round(start + diff * eased));
 
       if (progress < 1) {
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
       }
     }
 
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
     prevCount.current = count;
+    return () => cancelAnimationFrame(rafId);
   }, [count]);
 
   const formatted = displayCount.toLocaleString('en-US');
 
   return (
     <motion.div
-      className="text-center py-3 px-4 border border-terminal-orange/10 bg-terminal-orange/[0.02] mb-6"
+      className="text-center py-3 px-4 border border-terminal-orange/20 bg-terminal-orange/[0.02] mb-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
     >
-      <div className="text-[0.54rem] tracking-[4px] text-terminal-orange/30 mb-1">
+      <div className="text-[0.54rem] tracking-[4px] text-terminal-subtle mb-1">
         COMPLAINTS GENERATED WORLDWIDE
       </div>
       <div className="text-lg tracking-[3px] text-terminal-orange font-light tabular-nums">

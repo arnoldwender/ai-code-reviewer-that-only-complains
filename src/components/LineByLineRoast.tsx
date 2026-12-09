@@ -15,7 +15,7 @@ const INLINE_ROASTS: { pattern: RegExp; comments: string[] }[] = [
   { pattern: /any/, comments: ['TypeScript: strict mode. You: any mode.', "'any' — the white flag of type safety"] },
   { pattern: /eval\(/, comments: ['eval()? Are you building malware or just chaotic?'] },
   { pattern: /==\s/, comments: ['Loose equality? You live dangerously.', '=== exists for a reason'] },
-  { pattern: /\!\!/, comments: ['Double bang. The "trust me bro" of type coercion.'] },
+  { pattern: /!!/, comments: ['Double bang. The "trust me bro" of type coercion.'] },
   { pattern: /function/, comments: ['A function! How retro.', 'Arrow functions exist, grandpa.'] },
   { pattern: /class\s/, comments: ['A class? What is this, Java?'] },
   { pattern: /\.then\(/, comments: ['Callback chain detected. Welcome to 2016.', 'async/await sends its regards'] },
@@ -87,10 +87,10 @@ export default function LineByLineRoast({ code, isActive }: LineByLineRoastProps
 
   return (
     <div className="mb-6">
-      <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+      <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
         LINE-BY-LINE ANALYSIS:
       </div>
-      <div className="border border-terminal-orange/15 bg-terminal-dark p-3 overflow-x-auto max-h-[400px] overflow-y-auto">
+      <div className="border border-terminal-orange/20 bg-terminal-dark p-3 overflow-x-auto max-h-[400px] overflow-y-auto">
         {lines.map((line, idx) => {
           const hasAnnotation = annotations.has(idx);
           const showAnnotation = visibleAnnotations.includes(idx);
@@ -99,14 +99,14 @@ export default function LineByLineRoast({ code, isActive }: LineByLineRoastProps
             <div key={idx} className="relative group">
               {/* Code line */}
               <div className="flex text-[0.65rem] leading-[1.9]">
-                <span className="text-terminal-orange/20 w-8 text-right mr-3 select-none flex-shrink-0">
+                <span className="text-terminal-subtle w-8 text-right mr-3 select-none flex-shrink-0">
                   {idx + 1}
                 </span>
                 <span
                   className={`whitespace-pre ${
                     hasAnnotation && showAnnotation
-                      ? 'text-terminal-red/80 underline decoration-wavy decoration-terminal-red/40 underline-offset-4'
-                      : 'text-terminal-orange/60'
+                      ? 'text-terminal-red underline decoration-wavy decoration-terminal-red/50 underline-offset-4'
+                      : 'text-terminal-muted'
                   }`}
                 >
                   {line || ' '}
@@ -123,8 +123,8 @@ export default function LineByLineRoast({ code, isActive }: LineByLineRoastProps
                     transition={{ duration: 0.25 }}
                     className="flex text-[0.58rem] leading-[1.6] ml-11 mb-1"
                   >
-                    <span className="text-terminal-red/60 mr-2">//</span>
-                    <span className="text-terminal-red/50 italic">
+                    <span className="text-terminal-red mr-2">//</span>
+                    <span className="text-terminal-red italic">
                       {annotations.get(idx)}
                     </span>
                   </motion.div>

@@ -101,6 +101,8 @@ function generateCLIOutput(
   return lines;
 }
 
+const ANSI_ESCAPE_RE = new RegExp(String.fromCharCode(27) + '\\[\\d+m', 'g');
+
 export default function ProTierCLI({ complaints, issues, verdict, isActive }: ProTierCLIProps) {
   const [cliMode, setCliMode] = useState(false);
   const [hoveredFeature, setHoveredFeature] = useState<string | null>(null);
@@ -113,26 +115,30 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
     <div className="mb-6 space-y-6">
       {/* CLI Mode Toggle */}
       <div>
-        <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+        <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
           OUTPUT MODE:
         </div>
         <div className="flex gap-2">
           <button
+            type="button"
+            aria-pressed={!cliMode}
             onClick={() => setCliMode(false)}
             className={`text-[0.6rem] tracking-wider px-3 py-1.5 border transition-all duration-200 ${
               !cliMode
-                ? 'border-terminal-orange/40 text-terminal-orange/70 bg-terminal-orange/[0.08]'
-                : 'border-terminal-orange/15 text-terminal-orange/30 hover:border-terminal-orange/25'
+                ? 'border-terminal-orange/50 text-terminal-orange bg-terminal-orange/[0.08]'
+                : 'border-terminal-orange/25 text-terminal-dim hover:border-terminal-orange/40'
             }`}
           >
             WEB UI
           </button>
           <button
+            type="button"
+            aria-pressed={cliMode}
             onClick={() => setCliMode(true)}
             className={`text-[0.6rem] tracking-wider px-3 py-1.5 border transition-all duration-200 ${
               cliMode
-                ? 'border-terminal-orange/40 text-terminal-orange/70 bg-terminal-orange/[0.08]'
-                : 'border-terminal-orange/15 text-terminal-orange/30 hover:border-terminal-orange/25'
+                ? 'border-terminal-orange/50 text-terminal-orange bg-terminal-orange/[0.08]'
+                : 'border-terminal-orange/25 text-terminal-dim hover:border-terminal-orange/40'
             }`}
           >
             CLI MODE
@@ -149,13 +155,13 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="border border-terminal-orange/20 bg-black overflow-hidden">
+            <div className="border border-terminal-orange/25 bg-black overflow-hidden">
               {/* Terminal title bar */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-terminal-orange/[0.04] border-b border-terminal-orange/10">
-                <span className="w-2.5 h-2.5 rounded-full bg-terminal-red/50" />
-                <span className="w-2.5 h-2.5 rounded-full bg-terminal-orange/30" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#44ff44]/30" />
-                <span className="flex-1 text-center text-[0.5rem] text-terminal-orange/30 tracking-wider">
+              <div className="flex items-center gap-2 px-3 py-2 bg-terminal-orange/[0.04] border-b border-terminal-orange/15">
+                <span className="w-2.5 h-2.5 rounded-full bg-terminal-red/60" aria-hidden="true" />
+                <span className="w-2.5 h-2.5 rounded-full bg-terminal-orange/40" aria-hidden="true" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#44ff44]/40" aria-hidden="true" />
+                <span className="flex-1 text-center text-[0.5rem] text-terminal-dim tracking-wider">
                   bash -- ai-code-review
                 </span>
               </div>
@@ -166,18 +172,18 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
                     key={idx}
                     className={`whitespace-pre-wrap ${
                       line.startsWith('$')
-                        ? 'text-[#44ff44]/60'
+                        ? 'text-[#5cff99]'
                         : line.startsWith('  [')
-                        ? 'text-terminal-red/60'
+                        ? 'text-terminal-red'
                         : line.includes('════') || line.includes('────') || line.includes('║')
-                        ? 'text-terminal-orange/40'
+                        ? 'text-terminal-dim'
                         : line.startsWith('Exit code')
-                        ? 'text-terminal-red/70 font-bold'
-                        : 'text-terminal-orange/50'
+                        ? 'text-terminal-red font-bold'
+                        : 'text-terminal-muted'
                     }`}
                   >
                     {/* Strip ANSI codes for display — keep color via CSS */}
-                    {line.replace(/\x1b\[\d+m/g, '') || '\u00A0'}
+                    {line.replace(ANSI_ESCAPE_RE, '') || '\u00A0'}
                   </div>
                 ))}
               </div>
@@ -188,9 +194,9 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
 
       {/* Pro Tier Features — greyed out */}
       <div>
-        <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+        <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
           PRO FEATURES:
-          <span className="ml-2 text-[0.48rem] tracking-wider px-1.5 py-0.5 border border-terminal-orange/15 text-terminal-orange/25 bg-terminal-orange/[0.03]">
+          <span className="ml-2 text-[0.48rem] tracking-wider px-1.5 py-0.5 border border-terminal-orange/25 text-terminal-dim bg-terminal-orange/[0.03]">
             LOCKED
           </span>
         </div>
@@ -199,29 +205,29 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
           {PRO_FEATURES.map((feature) => (
             <motion.div
               key={feature.name}
-              className="relative border border-terminal-orange/8 bg-terminal-orange/[0.01] p-3 cursor-not-allowed overflow-hidden"
+              className="relative border border-terminal-orange/15 bg-terminal-orange/[0.01] p-3 cursor-not-allowed overflow-hidden"
               onMouseEnter={() => setHoveredFeature(feature.name)}
               onMouseLeave={() => setHoveredFeature(null)}
-              whileHover={{ borderColor: 'rgba(255,102,0,0.15)' }}
+              whileHover={{ borderColor: 'rgba(255,122,26,0.25)' }}
             >
               {/* Locked overlay */}
-              <div className="absolute inset-0 bg-black/40 z-10 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200">
-                <span className="text-[0.55rem] text-terminal-orange/40 tracking-wider border border-terminal-orange/20 px-2 py-1 bg-black/80">
+              <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200">
+                <span className="text-[0.55rem] text-terminal-orange tracking-wider border border-terminal-orange/30 px-2 py-1 bg-black/90">
                   UPGRADE TO PRO
                 </span>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <span className="text-base opacity-30">{feature.icon}</span>
+                <span className="text-base text-terminal-dim" aria-hidden="true">{feature.icon}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[0.62rem] text-terminal-orange/30 font-bold tracking-wider truncate">
+                  <div className="text-[0.62rem] text-terminal-orange font-bold tracking-wider truncate">
                     {feature.name}
                   </div>
-                  <div className="text-[0.52rem] text-terminal-orange/15 mt-0.5 leading-relaxed">
+                  <div className="text-[0.52rem] text-terminal-subtle mt-0.5 leading-relaxed">
                     {feature.description}
                   </div>
                 </div>
-                <span className="text-[0.5rem] text-terminal-orange/15 flex-shrink-0">
+                <span className="text-[0.5rem] text-terminal-subtle flex-shrink-0">
                   {feature.price}
                 </span>
               </div>
@@ -233,7 +239,7 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2 py-1 bg-terminal-dark border border-terminal-orange/20 text-[0.5rem] text-terminal-orange/40 whitespace-nowrap"
+                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2 py-1 bg-terminal-dark border border-terminal-orange/30 text-[0.5rem] text-terminal-muted whitespace-nowrap"
                   >
                     Just kidding. There is no Pro tier.
                   </motion.div>
@@ -246,7 +252,8 @@ export default function ProTierCLI({ complaints, issues, verdict, isActive }: Pr
         {/* Fake pricing CTA */}
         <div className="mt-3 text-center">
           <button
-            className="text-[0.55rem] tracking-wider text-terminal-orange/20 border border-terminal-orange/8 px-4 py-2 cursor-not-allowed"
+            type="button"
+            className="text-[0.55rem] tracking-wider text-terminal-subtle border border-terminal-orange/20 px-4 py-2 cursor-not-allowed"
             disabled
           >
             UPGRADE NOW — $0.00/mo (STILL TOO EXPENSIVE FOR THIS CODE)

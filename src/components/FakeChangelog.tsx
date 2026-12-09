@@ -40,40 +40,40 @@ const CHANGELOG_ENTRIES = [
 
 /* Map change types to display labels and colors */
 const TYPE_MAP: Record<string, { label: string; color: string }> = {
-  feat: { label: 'NEW', color: 'text-[#44ff44]/60 border-[#44ff44]/20 bg-[#44ff44]/[0.06]' },
-  fix: { label: 'FIX', color: 'text-terminal-orange/60 border-terminal-orange/20 bg-terminal-orange/[0.06]' },
-  remove: { label: 'REMOVED', color: 'text-terminal-red/60 border-terminal-red/20 bg-terminal-red/[0.06]' },
-  perf: { label: 'PERF', color: 'text-[#aa88ff]/60 border-[#aa88ff]/20 bg-[#aa88ff]/[0.06]' },
-  security: { label: 'SECURITY', color: 'text-[#ff8800]/60 border-[#ff8800]/20 bg-[#ff8800]/[0.06]' },
-  docs: { label: 'DOCS', color: 'text-[#4488ff]/60 border-[#4488ff]/20 bg-[#4488ff]/[0.06]' },
+  feat: { label: 'NEW', color: 'text-[#5cff99] border-[#5cff99]/30 bg-[#44ff44]/[0.06]' },
+  fix: { label: 'FIX', color: 'text-terminal-muted border-terminal-orange/30 bg-terminal-orange/[0.06]' },
+  remove: { label: 'REMOVED', color: 'text-terminal-red border-terminal-red/30 bg-terminal-red/[0.06]' },
+  perf: { label: 'PERF', color: 'text-[#b599ff] border-[#b599ff]/30 bg-[#aa88ff]/[0.06]' },
+  security: { label: 'SECURITY', color: 'text-[#ffaa44] border-[#ffaa44]/30 bg-[#ff8800]/[0.06]' },
+  docs: { label: 'DOCS', color: 'text-[#6ca4ff] border-[#6ca4ff]/30 bg-[#4488ff]/[0.06]' },
 };
 
 export default function FakeChangelog() {
   return (
     <div className="mb-6">
-      <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+      <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
         CHANGELOG:
       </div>
 
-      <div className="border border-terminal-orange/20 bg-terminal-dark overflow-hidden">
+      <div className="border border-terminal-orange/25 bg-terminal-dark overflow-hidden">
         {CHANGELOG_ENTRIES.map((entry, entryIdx) => (
           <motion.div
             key={entry.version}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: entryIdx * 0.15 }}
-            className={entryIdx > 0 ? 'border-t border-terminal-orange/10' : ''}
+            className={entryIdx > 0 ? 'border-t border-terminal-orange/15' : ''}
           >
             {/* Version header */}
             <div className="flex items-center gap-3 px-4 py-2.5 bg-terminal-orange/[0.02]">
-              <span className="text-[0.72rem] text-terminal-orange/70 font-bold tracking-wider">
+              <span className="text-[0.72rem] text-terminal-orange font-bold tracking-wider">
                 v{entry.version}
               </span>
-              <span className="text-[0.52rem] text-terminal-orange/25">
+              <span className="text-[0.52rem] text-terminal-subtle">
                 {entry.date}
               </span>
               {entry.tag && (
-                <span className="text-[0.48rem] tracking-wider px-1.5 py-0.5 border border-[#44ff44]/20 text-[#44ff44]/50 bg-[#44ff44]/[0.06]">
+                <span className="text-[0.48rem] tracking-wider px-1.5 py-0.5 border border-[#5cff99]/30 text-[#5cff99] bg-[#44ff44]/[0.06]">
                   {entry.tag}
                 </span>
               )}
@@ -94,7 +94,7 @@ export default function FakeChangelog() {
                     <span className={`text-[0.48rem] tracking-wider px-1.5 py-0.5 border flex-shrink-0 mt-0.5 ${typeInfo.color}`}>
                       {typeInfo.label}
                     </span>
-                    <span className="text-terminal-orange/55 leading-relaxed">
+                    <span className="text-terminal-muted leading-relaxed">
                       {change.text}
                     </span>
                   </motion.div>
@@ -105,7 +105,7 @@ export default function FakeChangelog() {
         ))}
 
         {/* Footer note */}
-        <div className="px-4 py-2.5 border-t border-terminal-orange/10 text-[0.5rem] text-terminal-orange/20 italic">
+        <div className="px-4 py-2.5 border-t border-terminal-orange/15 text-[0.5rem] text-terminal-subtle italic">
           Full changelog available at /dev/null
         </div>
       </div>

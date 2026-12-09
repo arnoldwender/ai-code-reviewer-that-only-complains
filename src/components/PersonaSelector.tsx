@@ -16,16 +16,20 @@ export default function PersonaSelector({ selectedId, onChange, disabled }: Pers
 
   return (
     <div className="mb-4">
-      <label className="text-[0.62rem] tracking-[3px] text-terminal-orange/50 mb-2 block">
+      <label
+        htmlFor="persona-select"
+        className="text-[0.62rem] tracking-[3px] text-terminal-dim mb-2 block"
+      >
         SELECT YOUR REVIEWER:
       </label>
       <select
+        id="persona-select"
         value={selectedId}
         onChange={handleChange}
         disabled={disabled}
-        className="w-full bg-terminal-dark border border-terminal-orange/20 text-terminal-orange font-mono text-xs p-2.5 outline-none appearance-none cursor-pointer transition-all duration-200 hover:border-terminal-orange/40 focus:border-terminal-orange/40 focus:shadow-[0_0_20px_rgba(255,102,0,0.08)] disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full bg-terminal-dark border border-terminal-orange/30 text-terminal-orange font-mono text-xs p-2.5 outline-none appearance-none cursor-pointer transition-all duration-200 hover:border-terminal-orange/50 focus:border-terminal-orange/60 focus:shadow-[0_0_20px_rgba(255,102,0,0.08)] disabled:opacity-60 disabled:cursor-not-allowed"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff6600' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E")`,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff7a1a' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E")`,
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'right 10px center',
         }}

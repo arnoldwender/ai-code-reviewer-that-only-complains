@@ -21,6 +21,11 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.*
+coverage
+audit
+output
+.claude
 
 # Local Netlify folder
 .netlify

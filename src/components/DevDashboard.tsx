@@ -1,7 +1,8 @@
 /* Developer Performance Dashboard — Grafana/Datadog-style metrics with declining trends */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { getSessionReviewCount } from '../utils/globalCounter';
+import { shouldReduceMotion } from '../utils/motionGuards';
 
 interface DevDashboardProps {
   isActive: boolean;
@@ -58,26 +59,30 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
   }, [isActive, reviewCount]);
 
   /* Animate patience counter down */
-  const animatePatience = useCallback(() => {
+  useEffect(() => {
+    if (!isActive) return;
+    if (shouldReduceMotion()) {
+      setAnimatedPatience(patience);
+      return;
+    }
+
     const start = 85;
     const end = patience;
     const duration = 1200;
     const startTime = performance.now();
+    let rafId = 0;
 
     function tick(now: number) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setAnimatedPatience(Math.round(start + (end - start) * eased));
-      if (progress < 1) requestAnimationFrame(tick);
+      if (progress < 1) rafId = requestAnimationFrame(tick);
     }
 
-    requestAnimationFrame(tick);
-  }, [patience]);
-
-  useEffect(() => {
-    if (isActive) animatePatience();
-  }, [isActive, animatePatience]);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isActive, patience]);
 
   if (!isActive) return null;
 
@@ -86,18 +91,18 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
 
   return (
     <div className="mb-6">
-      <div className="text-[0.62rem] tracking-[4px] text-terminal-orange/50 mb-3">
+      <div className="text-[0.62rem] tracking-[4px] text-terminal-dim mb-3">
         DEVELOPER PERFORMANCE DASHBOARD:
       </div>
 
-      <div className="border border-terminal-orange/20 bg-terminal-dark overflow-hidden">
+      <div className="border border-terminal-orange/25 bg-terminal-dark overflow-hidden">
         {/* Dashboard header */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-terminal-orange/10 bg-terminal-orange/[0.03]">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-terminal-orange/15 bg-terminal-orange/[0.03]">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-terminal-red/60 rounded-full animate-pulse" />
-            <span className="text-[0.58rem] text-terminal-orange/50 tracking-wider">LIVE METRICS</span>
+            <span className="w-2 h-2 bg-terminal-red rounded-full animate-pulse" aria-hidden="true" />
+            <span className="text-[0.58rem] text-terminal-muted tracking-wider">LIVE METRICS</span>
           </div>
-          <span className="text-[0.5rem] text-terminal-orange/25">
+          <span className="text-[0.5rem] text-terminal-subtle">
             Session #{reviewCount} | Last updated: just now
           </span>
         </div>
@@ -106,15 +111,15 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
         <div className="grid grid-cols-2 gap-px bg-terminal-orange/10">
           {/* Code Quality Trend */}
           <div className="bg-terminal-dark p-3">
-            <div className="text-[0.5rem] text-terminal-orange/30 tracking-wider mb-1">
+            <div className="text-[0.5rem] text-terminal-dim tracking-wider mb-1">
               AVG CODE QUALITY
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-terminal-red/70 text-sm font-bold">declining</span>
-              <span className="text-[0.5rem] text-terminal-red/40">&#9660; -47%</span>
+              <span className="text-terminal-red text-sm font-bold">declining</span>
+              <span className="text-[0.5rem] text-terminal-red">&#9660; -47%</span>
             </div>
             {/* SVG line chart */}
-            <svg viewBox="0 0 280 60" className="w-full h-12 mt-2" preserveAspectRatio="none">
+            <svg viewBox="0 0 280 60" className="w-full h-12 mt-2" preserveAspectRatio="none" aria-hidden="true">
               {/* Grid lines */}
               <line x1="0" y1="15" x2="280" y2="15" stroke="rgba(255,102,0,0.06)" strokeWidth="0.5" />
               <line x1="0" y1="30" x2="280" y2="30" stroke="rgba(255,102,0,0.06)" strokeWidth="0.5" />
@@ -154,21 +159,21 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
 
           {/* Reviewer Patience */}
           <div className="bg-terminal-dark p-3">
-            <div className="text-[0.5rem] text-terminal-orange/30 tracking-wider mb-1">
+            <div className="text-[0.5rem] text-terminal-dim tracking-wider mb-1">
               REVIEWER PATIENCE
             </div>
             <div className="flex items-baseline gap-2">
               <motion.span
                 className={`text-lg font-bold ${
-                  animatedPatience < 20 ? 'text-terminal-red/80' : 'text-terminal-orange/70'
+                  animatedPatience < 20 ? 'text-terminal-red' : 'text-terminal-orange'
                 }`}
               >
                 {animatedPatience}%
               </motion.span>
-              <span className="text-[0.5rem] text-terminal-red/40">critical</span>
+              <span className="text-[0.5rem] text-terminal-red">critical</span>
             </div>
             {/* Patience bar */}
-            <div className="mt-2 h-3 bg-terminal-orange/[0.06] border border-terminal-orange/10 overflow-hidden">
+            <div className="mt-2 h-3 bg-terminal-orange/[0.06] border border-terminal-orange/15 overflow-hidden">
               <motion.div
                 className="h-full"
                 style={{
@@ -183,7 +188,7 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
                 transition={{ duration: 1.2, ease: 'easeOut' }}
               />
             </div>
-            <div className="flex justify-between mt-1 text-[0.45rem] text-terminal-orange/20">
+            <div className="flex justify-between mt-1 text-[0.45rem] text-terminal-subtle">
               <span>Empty</span>
               <span>Full</span>
             </div>
@@ -191,12 +196,12 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
 
           {/* Submissions counter */}
           <div className="bg-terminal-dark p-3">
-            <div className="text-[0.5rem] text-terminal-orange/30 tracking-wider mb-1">
+            <div className="text-[0.5rem] text-terminal-dim tracking-wider mb-1">
               SUBMISSIONS THIS SESSION
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold text-terminal-orange/70">{reviewCount}</span>
-              <span className="text-[0.5rem] text-terminal-orange/30">
+              <span className="text-lg font-bold text-terminal-orange">{reviewCount}</span>
+              <span className="text-[0.5rem] text-terminal-subtle">
                 {reviewCount === 1 ? 'attempt' : 'attempts'}
               </span>
             </div>
@@ -205,29 +210,29 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
               {Array.from({ length: Math.min(reviewCount, 20) }).map((_, i) => (
                 <motion.span
                   key={i}
-                  className="w-2.5 h-2.5 border border-terminal-red/30 bg-terminal-red/10"
+                  className="w-2.5 h-2.5 border border-terminal-red/40 bg-terminal-red/15"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: i * 0.08 }}
                 />
               ))}
               {reviewCount === 0 && (
-                <span className="text-[0.5rem] text-terminal-orange/20 italic">No data yet</span>
+                <span className="text-[0.5rem] text-terminal-subtle italic">No data yet</span>
               )}
             </div>
           </div>
 
           {/* Career change countdown */}
           <div className="bg-terminal-dark p-3">
-            <div className="text-[0.5rem] text-terminal-orange/30 tracking-wider mb-1">
+            <div className="text-[0.5rem] text-terminal-dim tracking-wider mb-1">
               EST. TIME TO CAREER CHANGE
             </div>
             <div className="flex items-baseline gap-2">
               <motion.span
                 className={`text-lg font-bold ${
                   careerEstimate === 'Overdue' || careerEstimate === 'Imminent'
-                    ? 'text-terminal-red/80'
-                    : 'text-terminal-orange/70'
+                    ? 'text-terminal-red'
+                    : 'text-terminal-orange'
                 }`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -240,15 +245,15 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
             <div className="flex gap-2 mt-2 text-[0.48rem]">
               <span className={`px-1.5 py-0.5 border ${
                 reviewCount >= 3
-                  ? 'border-terminal-red/30 text-terminal-red/50 bg-terminal-red/[0.06]'
-                  : 'border-terminal-orange/10 text-terminal-orange/20'
+                  ? 'border-terminal-red/40 text-terminal-red bg-terminal-red/[0.06]'
+                  : 'border-terminal-orange/20 text-terminal-subtle'
               }`}>
                 BURNOUT RISK
               </span>
               <span className={`px-1.5 py-0.5 border ${
                 reviewCount >= 5
-                  ? 'border-terminal-red/30 text-terminal-red/50 bg-terminal-red/[0.06]'
-                  : 'border-terminal-orange/10 text-terminal-orange/20'
+                  ? 'border-terminal-red/40 text-terminal-red bg-terminal-red/[0.06]'
+                  : 'border-terminal-orange/20 text-terminal-subtle'
               }`}>
                 MORALE LOW
               </span>
@@ -257,13 +262,13 @@ export default function DevDashboard({ isActive, currentReviewCount }: DevDashbo
         </div>
 
         {/* Bottom status bar */}
-        <div className="flex items-center justify-between px-4 py-2 border-t border-terminal-orange/10 bg-terminal-orange/[0.02]">
-          <div className="flex items-center gap-4 text-[0.48rem] text-terminal-orange/25">
+        <div className="flex items-center justify-between px-4 py-2 border-t border-terminal-orange/15 bg-terminal-orange/[0.02]">
+          <div className="flex items-center gap-4 text-[0.48rem] text-terminal-dim">
             <span>Uptime: {uptime}</span>
             <span>Region: your-basement-1</span>
             <span>Plan: Free Tier (Suffering)</span>
           </div>
-          <span className="text-[0.45rem] text-terminal-orange/15">Refreshes every rejection</span>
+          <span className="text-[0.45rem] text-terminal-subtle">Refreshes every rejection</span>
         </div>
       </div>
     </div>
